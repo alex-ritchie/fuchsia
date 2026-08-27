@@ -1,0 +1,11 @@
+# Novation Launchpad Pro. Matched by name regex so replugging is safe.
+device_match: "Launchpad.*Pro"
+programmer_mode: true
+scene_row: 0
+cc_map:
+  21: {target: temperature,    range: [0.5, 1.8], smooth_ms: 120}
+  22: {target: style_strength, range: [0.0, 1.0], smooth_ms: 200}
+  23: {target: audio_blend,    range: [0.0, 0.8], smooth_ms: 300}
+  24: {target: drums,          range: [0, 1],     curve: toggle}
+# NOTE: top_k is deliberately absent. It is fixed at CUDA-graph capture time
+# (DESIGN §6.2b); mapping it to a fader would force a re-capture mid-set.

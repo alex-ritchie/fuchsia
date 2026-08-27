@@ -1,0 +1,31 @@
+{
+  "provenance": {
+    "gpu": "NVIDIA GeForce RTX 3090 Ti",
+    "capability": [
+      8,
+      6
+    ],
+    "driver": "595.84",
+    "torch": "2.13.0+cu132",
+    "python": "3.12.14",
+    "os": "Ubuntu 26.04.1 LTS",
+    "commit": "uncommitted",
+    "timestamp": "2026-08-27T05:16:50"
+  },
+  "results": [
+    {
+      "model": "magenta-realtime-2",
+      "mode": "cudagraph",
+      "chunk_frames": 5,
+      "chunk_ms": 200.0,
+      "rtf_mean": 1.0590271084499752,
+      "rtf_p95_worst": 1.0554561325946232,
+      "call_ms_median": 188.8581855018856,
+      "call_ms_p95": 189.49153245084744,
+      "prep_s": 0.0,
+      "capture_s": 2.8,
+      "vram_peak_gb": 7.592641024,
+      "calls": 32
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[project]
+name = "fuchsia"
+version = "0.1.0"
+description = "A real-time AI bandmate for Linux: Magenta RealTime 2 as a native pro-audio client"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+  "torch", "transformers", "sentencepiece", "numpy", "soundfile",
+  "pyyaml", "python-osc", "python-rtmidi", "mido",
+]
+
+[project.optional-dependencies]
+audio = ["sounddevice", "JACK-Client"]
+dev = ["pytest", "py-spy"]
+
+[project.scripts]
+fuchsia = "fuchsia.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["fuchsia*"]

@@ -1,0 +1,10 @@
+# Launchpad Pro top row -> 8 scenes. Prompts are MusicCoCa text prompts.
+scenes:
+  - {name: "pads",    prompt: "warm ambient pads, slow, spacious",        colour: "cyan"}
+  - {name: "lofi",    prompt: "lo-fi hip hop, mellow, warm tape, dusty",  colour: "amber"}
+  - {name: "techno",  prompt: "techno, driving, analog, hypnotic",        colour: "magenta"}
+  - {name: "dnb",     prompt: "drum and bass, breakbeat, deep sub",       colour: "green"}
+  - {name: "jazz",    prompt: "jazz trio, brushed drums, upright bass",   colour: "orange"}
+  - {name: "post",    prompt: "post-rock, reverb guitar, building",       colour: "blue"}
+  - {name: "modular", prompt: "modular synth, generative, burbling",      colour: "purple"}
+  - {name: "silence", prompt: "sparse, quiet, single sustained tone",     colour: "white"}

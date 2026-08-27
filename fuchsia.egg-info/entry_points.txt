@@ -1,0 +1,2 @@
+[console_scripts]
+fuchsia = fuchsia.__main__:main

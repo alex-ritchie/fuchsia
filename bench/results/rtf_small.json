@@ -1,0 +1,73 @@
+{
+  "provenance": {
+    "gpu": "NVIDIA GeForce RTX 3090 Ti",
+    "capability": [
+      8,
+      6
+    ],
+    "driver": "595.84",
+    "torch": "2.13.0+cu132",
+    "python": "3.12.14",
+    "os": "Ubuntu 26.04.1 LTS",
+    "commit": "uncommitted",
+    "timestamp": "2026-08-27T06:08:11"
+  },
+  "results": [
+    {
+      "model": "magenta-realtime-2-small",
+      "mode": "eager",
+      "chunk_frames": 5,
+      "chunk_ms": 200.0,
+      "rtf_mean": 1.4999997184499607,
+      "rtf_p95_worst": 1.4680199204218027,
+      "call_ms_median": 133.02816500072367,
+      "call_ms_p95": 136.23793329898035,
+      "prep_s": 0.0,
+      "capture_s": 0.0,
+      "vram_peak_gb": 1.134565888,
+      "calls": 75
+    },
+    {
+      "model": "magenta-realtime-2-small",
+      "mode": "eager",
+      "chunk_frames": 25,
+      "chunk_ms": 1000.0,
+      "rtf_mean": 1.616819730923277,
+      "rtf_p95_worst": 1.5932965466413258,
+      "call_ms_median": 617.4910830013687,
+      "call_ms_p95": 627.6295533985831,
+      "prep_s": 0.0,
+      "capture_s": 0.0,
+      "vram_peak_gb": 1.215424512,
+      "calls": 17
+    },
+    {
+      "model": "magenta-realtime-2-small",
+      "mode": "cudagraph",
+      "chunk_frames": 5,
+      "chunk_ms": 200.0,
+      "rtf_mean": 5.888782495910014,
+      "rtf_p95_worst": 5.824949095836684,
+      "call_ms_median": 33.95222599647241,
+      "call_ms_p95": 34.335063999606064,
+      "prep_s": 0.0,
+      "capture_s": 1.4,
+      "vram_peak_gb": 17.291519488,
+      "calls": 295
+    },
+    {
+      "model": "magenta-realtime-2-small",
+      "mode": "cudagraph",
+      "chunk_frames": 25,
+      "chunk_ms": 1000.0,
+      "rtf_mean": 6.20327735680853,
+      "rtf_p95_worst": 6.188057314325573,
+      "call_ms_median": 161.2259419998736,
+      "call_ms_p95": 161.60160599756637,
+      "prep_s": 0.0,
+      "capture_s": 3.6,
+      "vram_peak_gb": 16.968480768,
+      "calls": 63
+    }
+  ]
+}

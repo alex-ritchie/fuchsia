@@ -1,0 +1,86 @@
+{
+  "metrics": {
+    "chunks": 9016,
+    "rtf": 1.045,
+    "gen_ms_median": 191.4,
+    "gen_ms_p95": 191.5,
+    "ring_fill": 0.936,
+    "underruns": 1,
+    "overruns": 13374,
+    "oom_retries": 0,
+    "panics": 1,
+    "last_error": null,
+    "xruns": 0,
+    "out_underruns": 1,
+    "callbacks": 337507,
+    "scene": "techno",
+    "morphing": false,
+    "held_notes": [],
+    "analysis": {
+      "encodes": 210,
+      "skipped_silent": 0,
+      "input_rms_db": -19.7,
+      "encode_ms": 202.9,
+      "blend": 0.5,
+      "error": null
+    }
+  },
+  "stages": [
+    {
+      "label": "baseline: default style",
+      "rms": 0.0641,
+      "centroid_hz": 462.6
+    },
+    {
+      "label": "scene -> techno (crossfade)",
+      "rms": 0.1251,
+      "centroid_hz": 1076.3
+    },
+    {
+      "label": "chord held: (48, 55, 63, 67)",
+      "rms": 0.2487,
+      "centroid_hz": 630.6
+    },
+    {
+      "label": "guitar in: dark riff, blend 0.5",
+      "rms": 0.0472,
+      "centroid_hz": 2352.0
+    },
+    {
+      "label": "guitar in: bright funk",
+      "rms": 0.0753,
+      "centroid_hz": 1472.6
+    },
+    {
+      "label": "notes off + /panic (state reset)",
+      "rms": 0.0738,
+      "centroid_hz": 1186.9
+    }
+  ],
+  "events": [
+    [
+      0.0,
+      "baseline: default style"
+    ],
+    [
+      300.0,
+      "scene -> techno (crossfade)"
+    ],
+    [
+      600.0,
+      "chord held: (48, 55, 63, 67)"
+    ],
+    [
+      900.02,
+      "guitar in: dark riff, blend 0.5"
+    ],
+    [
+      1200.03,
+      "guitar in: bright funk"
+    ],
+    [
+      1500.03,
+      "notes off + /panic (state reset)"
+    ]
+  ]
+}

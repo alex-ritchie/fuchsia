@@ -1,0 +1,5 @@
+# ROLI Lumi Keys -- note conditioning source.
+device_match: "LUMI|Lumi"
+channel: null            # null = omni
+transpose: 0
+velocity_to_level: true  # map MIDI velocity 1..127 -> note level 0..9

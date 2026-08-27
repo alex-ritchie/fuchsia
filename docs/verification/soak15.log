@@ -1,0 +1,59 @@
+[build] magenta-community/magenta-realtime-2 step=cudagraph frames=5
+[transformers] The following generation flags are not valid and may be ignored: ['temperature', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+Loading weights:   0%|          | 0/621 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 206/621 [00:00<00:00, 1872.03it/s]Loading weights:  63%|██████▎   | 394/621 [00:00<00:00, 1427.25it/s]Loading weights:  87%|████████▋ | 543/621 [00:00<00:00, 1290.12it/s]Loading weights: 100%|██████████| 621/621 [00:00<00:00, 1366.58it/s]
+[warn] RLIMIT_RTPRIO=0 (<70): the audio thread cannot get real-time priority. Add to /etc/security/limits.d/99-audio.conf:
+    @audio - rtprio 95
+    @audio - memlock unlimited
+then add yourself to the 'audio' group and re-login.
+[warn] RLIMIT_MEMLOCK=8388608 bytes: audio buffers may be paged out.
+[warn] analysis enabled but the audio backend has no input port; feed it with Fuchsia.feed_input() or use the jack backend
+[midi] (virtual) fuchsia-keys
+[midi] (virtual) fuchsia-grid
+[start] first audio after 4.4s (includes CUDA-graph capture)
+  [  0.00s] baseline: default style
+  [150.00s] scene -> techno (crossfade)
+  [300.00s] chord held: (48, 55, 63, 67)
+  [450.02s] guitar in: dark riff, blend 0.5
+  [600.03s] guitar in: bright funk
+  [750.03s] notes off + /panic (state reset)
+
+=== output analysis (per stage) ===
+  baseline: default style                rms=0.0603  centroid=  447.3 Hz
+  scene -> techno (crossfade)            rms=0.1724  centroid=  896.0 Hz
+  chord held: (48, 55, 63, 67)           rms=0.1201  centroid=  768.6 Hz
+  guitar in: dark riff, blend 0.5        rms=0.2402  centroid=  754.7 Hz
+  guitar in: bright funk                 rms=0.2727  centroid=  650.9 Hz
+  notes off + /panic (state reset)       rms=0.1155  centroid=  943.8 Hz
+
+=== metrics ===
+{
+  "chunks": 4516,
+  "rtf": 1.055,
+  "gen_ms_median": 189.6,
+  "gen_ms_p95": 189.7,
+  "ring_fill": 0.907,
+  "underruns": 1,
+  "write_stalls": 9684,
+  "oom_retries": 0,
+  "panics": 1,
+  "collapses": 1,
+  "out_rms": 0.18316,
+  "last_error": null,
+  "xruns": 0,
+  "out_underruns": 1,
+  "callbacks": 168757,
+  "scene": "techno",
+  "morphing": false,
+  "held_notes": [],
+  "analysis": {
+    "encodes": 103,
+    "skipped_silent": 0,
+    "input_rms_db": -19.7,
+    "encode_ms": 204.2,
+    "blend": 0.0,
+    "error": null
+  }
+}
+
+RTF 1.05 | xruns 0 | underruns 1 | write-stalls 9684 | silent stages 0/6
+[wrote] docs/verification/soak15_watchdog/integration.wav + integration.json

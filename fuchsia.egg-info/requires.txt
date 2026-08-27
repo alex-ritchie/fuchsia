@@ -1,0 +1,17 @@
+torch
+transformers
+sentencepiece
+numpy
+soundfile
+pyyaml
+python-osc
+python-rtmidi
+mido
+
+[audio]
+sounddevice
+JACK-Client
+
+[dev]
+pytest
+py-spy

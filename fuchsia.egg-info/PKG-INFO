@@ -1,0 +1,21 @@
+Metadata-Version: 2.4
+Name: fuchsia
+Version: 0.1.0
+Summary: A real-time AI bandmate for Linux: Magenta RealTime 2 as a native pro-audio client
+License-Expression: Apache-2.0
+Requires-Python: >=3.12
+Requires-Dist: torch
+Requires-Dist: transformers
+Requires-Dist: sentencepiece
+Requires-Dist: numpy
+Requires-Dist: soundfile
+Requires-Dist: pyyaml
+Requires-Dist: python-osc
+Requires-Dist: python-rtmidi
+Requires-Dist: mido
+Provides-Extra: audio
+Requires-Dist: sounddevice; extra == "audio"
+Requires-Dist: JACK-Client; extra == "audio"
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: py-spy; extra == "dev"

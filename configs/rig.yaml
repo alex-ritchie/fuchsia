@@ -1,0 +1,40 @@
+# Fuchsia rig configuration.
+# Measured defaults for: RTX 3090 Ti (sm_86), Ubuntu 26.04, PipeWire.
+
+audio:
+  backend: sounddevice        # sounddevice | jack  (jack needs a 48 kHz server)
+  sample_rate: 48000
+  block_frames: 256
+  channels: 2
+  device: null                # null = system default
+  fade_frames: 256            # underrun cosine fade length
+
+engine:
+  # base is the target (DESIGN §1.4). Measured RTF 1.06 with CUDA graphs on a
+  # 3090 Ti -- above real time, but tight. Switch to -small for headroom.
+  model: magenta-community/magenta-realtime-2
+  dtype: bfloat16
+  step_mode: cudagraph        # cudagraph | generate
+  compile_steps: false        # no effect under cudagraph (measured)
+  aoti_dir: null
+  frames_per_call: 5          # 5 x 40 ms = 200 ms per call
+  prebuffer_chunks: 3         # raise if underruns appear; costs control latency
+  ring_capacity_chunks: 10
+  seed: 0
+  top_k: 40                   # FIXED at CUDA-graph capture time -- not a fader
+  limit_output: true          # soft-knee peak limiter; the model has no ceiling
+  silence_timeout_s: 6.0      # re-seed if output collapses to digital silence
+
+control:
+  osc_port: 9000
+  scene_fade_seconds: 1.5
+  held_note_timeout_s: 8.0
+  default_style: "warm ambient pads, slow, spacious"
+
+analysis:
+  enabled: false              # Phase 4; needs an audio input
+  window_seconds: 10.0
+  interval_seconds: 4.0
+  blend_weight: 0.35
+  silence_rms_db: -50.0
+  musiccoca_sample_rate: 16000   # MusicCoCa embeds at 16 kHz, not 48 kHz

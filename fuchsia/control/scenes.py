@@ -27,22 +27,32 @@ class Scene:
 
 
 class SceneTable:
-    def __init__(self, scenes: list[Scene], midi_out=None, row: int = 0):
+    def __init__(self, scenes: list[Scene], midi_out=None, row: int = 0,
+                 model: str = "pro_mk3"):
         self.scenes = scenes
         self.midi_out = midi_out
-        self.row = row
+        self.row = row                 # grid row from the top; 0 = notes 81..88
+        self.model = model
         self.active = 0
         self.pending: int | None = None
 
-    # -- Launchpad Pro grid maths ----------------------------------------
-    # Programmer mode addresses pads as note = 11 + col + 10*row, with row 1
-    # at the bottom. Top row of the 8x8 grid is row 8.
+    # -- Launchpad grid maths ---------------------------------------------
+    # In programmer mode a pad is note = 10*row + col, row 1 at the BOTTOM and
+    # column 1 at the left. So the 8x8 grid occupies 11..88, its top row is
+    # 81..88, and 91..98 is the row of round buttons ABOVE the grid (which on
+    # a Pro MK3 send CC, not note-on -- see `top_row_is_cc`).
+    #
+    # `row` here is a grid row counted from the top: row 0 = notes 81..88.
+    # An earlier version made row 0 mean 91..98, i.e. the round buttons, which
+    # is not the 8x8 grid at all and would not have responded to note presses.
     def _pad_note(self, index: int) -> int:
-        return 11 + index + 10 * (8 - self.row)
+        return self._base() + index
+
+    def _base(self) -> int:
+        return 81 - 10 * self.row
 
     def note_to_index(self, note: int) -> int | None:
-        base = 11 + 10 * (8 - self.row)
-        idx = note - base
+        idx = note - self._base()
         return idx if 0 <= idx < min(8, len(self.scenes)) else None
 
     # -- state ------------------------------------------------------------
@@ -76,11 +86,29 @@ class SceneTable:
             return
         self.midi_out.send([0x90, self._pad_note(index), velocity])
 
+    # Programmer-mode sysex differs per generation -- the device id byte is
+    # not the same, so the MK3 message is silently ignored by a 2015 Pro and
+    # vice versa. Verify yours with `python -m fuchsia.midimon`.
+    PROGRAMMER_SYSEX = {
+        # Launchpad Pro MK3 (2020): device id 0x0E
+        "pro_mk3": ([0xF0, 0x00, 0x20, 0x29, 0x02, 0x0E, 0x0E, 0x01, 0xF7],
+                    [0xF0, 0x00, 0x20, 0x29, 0x02, 0x0E, 0x0E, 0x00, 0xF7]),
+        # Launchpad Pro (2015): device id 0x10, different command
+        "pro_mk1": ([0xF0, 0x00, 0x20, 0x29, 0x02, 0x10, 0x2C, 0x03, 0xF7],
+                    [0xF0, 0x00, 0x20, 0x29, 0x02, 0x10, 0x2C, 0x00, 0xF7]),
+        # Launchpad X (2020): device id 0x0C
+        "x": ([0xF0, 0x00, 0x20, 0x29, 0x02, 0x0C, 0x0E, 0x01, 0xF7],
+              [0xF0, 0x00, 0x20, 0x29, 0x02, 0x0C, 0x0E, 0x00, 0xF7]),
+        "none": (None, None),
+    }
+
     def enter_programmer_mode(self) -> None:
-        """Launchpad Pro MK3 sysex: select programmer layout."""
+        """Select the programmer layout so the grid uses predictable notes."""
         if self.midi_out is None:
             return
-        self.midi_out.send([0xF0, 0x00, 0x20, 0x29, 0x02, 0x0E, 0x0E, 0x01, 0xF7])
+        msg = self.PROGRAMMER_SYSEX.get(self.model, (None, None))[0]
+        if msg:
+            self.midi_out.send(msg)
         self.refresh_leds()
 
     def leave_programmer_mode(self) -> None:
@@ -88,7 +116,9 @@ class SceneTable:
             return
         for i in range(len(self.scenes)):
             self._led(i, 0)
-        self.midi_out.send([0xF0, 0x00, 0x20, 0x29, 0x02, 0x0E, 0x0E, 0x00, 0xF7])
+        msg = self.PROGRAMMER_SYSEX.get(self.model, (None, None))[1]
+        if msg:
+            self.midi_out.send(msg)
 
     def refresh_leds(self) -> None:
         for i, s in enumerate(self.scenes):

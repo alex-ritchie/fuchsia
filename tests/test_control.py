@@ -232,3 +232,51 @@ def test_audio_blend_cc_reaches_the_style_engine():
     import time; time.sleep(0.02); pm.tick()
     assert st.audio_blend > 0.5
     assert st.audio_blend <= 0.8
+
+
+# -- Launchpad geometry ----------------------------------------------------
+
+def test_scene_row_0_is_the_grid_not_the_round_buttons():
+    """Regression: an earlier mapping put row 0 at notes 91-98, which are the
+    round buttons above the 8x8 grid. Those are not pads, and on a Pro MK3
+    they send CC rather than note-on, so scenes would never have fired."""
+    t = SceneTable([Scene(f"s{i}", f"p{i}") for i in range(8)], row=0)
+    assert [t._pad_note(i) for i in range(8)] == [81, 82, 83, 84, 85, 86, 87, 88]
+    for n in range(91, 99):
+        assert t.note_to_index(n) is None
+
+
+def test_scene_row_counts_down_from_the_top_of_the_grid():
+    for row, expect in [(0, 81), (1, 71), (7, 11)]:
+        t = SceneTable([Scene("a", "b")], row=row)
+        assert t._pad_note(0) == expect
+
+
+def test_pad_note_roundtrips_on_every_row():
+    for row in range(8):
+        t = SceneTable([Scene(f"s{i}", f"p{i}") for i in range(8)], row=row)
+        for i in range(8):
+            assert t.note_to_index(t._pad_note(i)) == i
+
+
+def test_each_model_has_distinct_programmer_sysex():
+    sysex = SceneTable.PROGRAMMER_SYSEX
+    assert {"pro_mk3", "pro_mk1", "x", "none"} <= set(sysex)
+    enters = [tuple(v[0]) for v in sysex.values() if v[0]]
+    assert len(enters) == len(set(enters)), "two models share an enter message"
+    for name, (enter, leave) in sysex.items():
+        if enter is None:
+            continue
+        assert enter[0] == 0xF0 and enter[-1] == 0xF7, f"{name} is not valid sysex"
+        assert enter[1:4] == [0x00, 0x20, 0x29], f"{name} lacks the Novation id"
+
+
+def test_unknown_model_does_not_crash_or_send_garbage():
+    class Out:
+        def __init__(self): self.sent = []
+        def send(self, m): self.sent.append(m)
+    o = Out()
+    t = SceneTable([Scene("a", "b")], midi_out=o, model="something-else")
+    t.enter_programmer_mode()
+    assert not any(m[0] == 0xF0 for m in o.sent)     # no sysex guessed
+    t.leave_programmer_mode()                         # must not raise

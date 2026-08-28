@@ -24,6 +24,7 @@ class MidiEvent:
     data1: int = 0       # pitch or cc number
     data2: int = 0       # velocity or cc value
     t: float = 0.0
+    raw: tuple[int, ...] = ()   # original bytes, for midimon / sysex
 
 
 class MidiInput:
@@ -94,14 +95,15 @@ class MidiInput:
         ch = status & 0x0F
         now = time.perf_counter()
 
+        raw = tuple(msg)
         if kind == 0x90 and len(msg) > 2 and msg[2] > 0:
-            ev = MidiEvent("note_on", ch, msg[1], msg[2], now)
+            ev = MidiEvent("note_on", ch, msg[1], msg[2], now, raw)
         elif kind == 0x80 or (kind == 0x90 and len(msg) > 2 and msg[2] == 0):
-            ev = MidiEvent("note_off", ch, msg[1], 0, now)
+            ev = MidiEvent("note_off", ch, msg[1], 0, now, raw)
         elif kind == 0xB0 and len(msg) > 2:
-            ev = MidiEvent("cc", ch, msg[1], msg[2], now)
+            ev = MidiEvent("cc", ch, msg[1], msg[2], now, raw)
         else:
-            ev = MidiEvent("unknown", ch, msg[1] if len(msg) > 1 else 0, 0, now)
+            ev = MidiEvent("unknown", ch, msg[1] if len(msg) > 1 else 0, 0, now, raw)
 
         try:
             self.on_event(ev)

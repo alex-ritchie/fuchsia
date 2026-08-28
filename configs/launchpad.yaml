@@ -1,6 +1,12 @@
 # Novation Launchpad Pro. Matched by name regex so replugging is safe.
-device_match: "Launchpad.*Pro"
+device_match: "Launchpad"
+# Which generation? Picks the programmer-mode sysex, which is NOT the same
+# across models -- the wrong one is silently ignored.
+#   pro_mk3 (2020) | pro_mk1 (2015) | x | none
+model: pro_mk3
 programmer_mode: true
+# Grid row counted from the TOP of the 8x8 grid. 0 = notes 81..88 (top row).
+# Notes 91..98 are the round buttons above the grid, not the grid itself.
 scene_row: 0
 cc_map:
   21: {target: temperature,    range: [0.5, 1.8], smooth_ms: 120}

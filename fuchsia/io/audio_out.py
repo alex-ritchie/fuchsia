@@ -90,26 +90,51 @@ class SoundDeviceOut(_OutputBase):
     """PortAudio/PipeWire output. Used for bring-up and as the JACK fallback."""
 
     def __init__(self, ring, samplerate=48000, blocksize=256, channels=2,
-                 device=None, fade_frames=256):
+                 device=None, fade_frames=256, in_device=None):
         super().__init__(ring, channels, fade_frames)
         self.samplerate = samplerate
         self.blocksize = blocksize
         self.device = device
+        self.in_device = in_device
+        self.capture = None          # set by the daemon when analysis is on
         self._stream = None
 
     def start(self) -> None:
+        """Duplex when a capture sink is attached, output-only otherwise.
+
+        A plain OutputStream has no input, which silently disables audio
+        conditioning -- the daemon would run happily and simply never hear the
+        guitar. If `capture` is set we open a full-duplex Stream instead so the
+        interface's inputs reach the analysis path.
+        """
         import sounddevice as sd
 
-        def cb(outdata, frames, time_info, status):
-            if status:
-                self.xruns += 1
-            self._fill(outdata)
+        if self.capture is None:
+            def cb(outdata, frames, time_info, status):
+                if status:
+                    self.xruns += 1
+                self._fill(outdata)
 
-        self._stream = sd.OutputStream(
-            samplerate=self.samplerate, blocksize=self.blocksize,
-            channels=self.channels, dtype="float32", callback=cb,
-            device=self.device, latency="low",
-        )
+            self._stream = sd.OutputStream(
+                samplerate=self.samplerate, blocksize=self.blocksize,
+                channels=self.channels, dtype="float32", callback=cb,
+                device=self.device, latency="low",
+            )
+        else:
+            def duplex_cb(indata, outdata, frames, time_info, status):
+                if status:
+                    self.xruns += 1
+                self._fill(outdata)
+                self.capture.push(indata)      # preallocated ring, memcpy only
+
+            device = self.device
+            if self.in_device is not None:
+                device = (self.in_device, self.device)
+            self._stream = sd.Stream(
+                samplerate=self.samplerate, blocksize=self.blocksize,
+                channels=self.channels, dtype="float32", callback=duplex_cb,
+                device=device, latency="low",
+            )
         self._stream.start()
 
     def stop(self) -> None:
@@ -209,6 +234,23 @@ class JackOut(_OutputBase):
                 self.client.connect(port, target)
         except Exception:
             pass       # a rig may want manual patching; never fatal
+
+    def connect_capture(self) -> None:
+        """Best-effort auto-connect from the physical capture ports.
+
+        Without this the input ports exist but carry nothing, and audio
+        conditioning silently never fires -- the same failure mode as an
+        output-only sounddevice stream.
+        """
+        if not self.in_ports:
+            return
+        try:
+            sources = self.client.get_ports(is_physical=True, is_output=True,
+                                            is_audio=True)
+            for source, port in zip(sources, self.in_ports):
+                self.client.connect(source, port)
+        except Exception:
+            pass       # manual patching is a legitimate choice; never fatal
 
     def stop(self) -> None:
         if self.client is not None:

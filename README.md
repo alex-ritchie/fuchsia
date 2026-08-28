@@ -88,6 +88,40 @@ oscsend localhost 9000 /panic
 `HF_HUB_DISABLE_XET=1` — with Xet enabled, model loading intermittently blocks forever on a unix
 socket with no timeout. Everything is cached locally, so Xet buys nothing and costs reliability.
 
+### Using your controllers and interface
+
+**MIDI in** works out of the box: devices are matched by name regex from
+`configs/lumi.yaml` and `configs/launchpad.yaml`, so replugging is safe and an absent controller is
+a logged warning rather than a crash.
+
+**Audio in** needs a backend that has one — `jack` or `sounddevice`. The `pipe` and `null` backends
+are output-only and will say so. Turn conditioning on in `configs/rig.yaml`:
+
+```yaml
+analysis:
+  enabled: true
+  blend_weight: 0.35     # how far it follows you; 0 = ignore, 1 = chase
+```
+
+On JACK, Fuchsia registers `fuchsia:in_L/in_R` and best-effort auto-connects the physical capture
+ports; patch them yourself if you want a specific input. On sounddevice it opens a duplex stream —
+set `audio.in_device` if your interface is not the default.
+
+### Before trusting the Launchpad mapping, run the monitor
+
+The Launchpad code is the **least verified** part of Fuchsia — it was written without the hardware
+to test against (see [what is NOT verified](#what-is-not-verified)). Generations differ in
+programmer-mode sysex and in what each button sends, so check yours:
+
+```bash
+python -m fuchsia.midimon --programmer pro_mk3    # then press pads
+```
+
+It prints every message with its grid position, and tells you when you have hit a round button
+above the grid rather than a pad. Then set `model` and `scene_row` in `configs/launchpad.yaml` to
+match. `model` accepts `pro_mk3` (2020), `pro_mk1` (2015), `x`, or `none` to skip the sysex
+entirely and use whatever layout the device is already in.
+
 ### Real-time limits
 
 ```

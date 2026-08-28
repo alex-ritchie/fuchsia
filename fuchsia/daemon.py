@@ -107,7 +107,13 @@ class Fuchsia:
         scenes_path = self.cfg_dir / "scenes.yaml"
         if scenes_path.exists():
             raw = yaml.safe_load(scenes_path.read_text())["scenes"]
-            self.scenes = SceneTable([Scene(**s) for s in raw])
+            lp = {}
+            lp_path = self.cfg_dir / "launchpad.yaml"
+            if lp_path.exists():
+                lp = yaml.safe_load(lp_path.read_text()) or {}
+            self.scenes = SceneTable([Scene(**s) for s in raw],
+                                     row=lp.get("scene_row", 0),
+                                     model=lp.get("model", "pro_mk3"))
 
         self.loop = GeneratorLoop(
             self.backend, self.ring, self.bus, frames_per_call=chunk_frames,
@@ -145,18 +151,21 @@ class Fuchsia:
                 seconds=an.get("window_seconds", 10.0),
                 sample_rate=a.get("sample_rate", 48000),
                 channels=a.get("channels", 2))
-            if isinstance(self.out, JackOut):
-                self.out.capture = self.capture      # fed from the JACK callback
+            # Both JACK and sounddevice can feed the capture buffer; the pipe
+            # and null backends cannot, and say so rather than failing quietly.
+            if isinstance(self.out, (JackOut, SoundDeviceOut)):
+                self.out.capture = self.capture
             self.analysis = AudioConditioner(
                 self.backend, self.capture, self.style,
                 interval_seconds=an.get("interval_seconds", 4.0),
                 window_seconds=an.get("window_seconds", 10.0),
                 blend_weight=an.get("blend_weight", 0.35),
                 silence_rms_db=an.get("silence_rms_db", -50.0))
-            if not isinstance(self.out, JackOut):
+            if not isinstance(self.out, (JackOut, SoundDeviceOut)):
                 self.warnings.append(
-                    "analysis enabled but the audio backend has no input port; "
-                    "feed it with Fuchsia.feed_input() or use the jack backend")
+                    f"analysis enabled but the '{backend}' backend has no audio "
+                    "input; use --backend jack or --backend sounddevice, or push "
+                    "audio in yourself with Fuchsia.feed_input()")
 
     # -- MIDI -------------------------------------------------------------
 
@@ -220,6 +229,8 @@ class Fuchsia:
         self.out.start()
         if isinstance(self.out, JackOut):
             self.out.connect_playback()
+            if self.capture is not None:
+                self.out.connect_capture()
 
         if self.analysis is not None:
             self.analysis.start()

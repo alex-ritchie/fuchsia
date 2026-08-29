@@ -197,6 +197,14 @@ guitar-like input, and a wall-clock-accurate null output that exercises the iden
 
 ---
 
+## Unfamiliar terms?
+
+[docs/GLOSSARY.md](docs/GLOSSARY.md) explains everything this project leans on — the Linux audio
+stack (ALSA / PipeWire / JACK / PortAudio), real-time audio concepts (xrun, ring buffer, prebuffer,
+rtprio), the GPU side (RTF, CUDA graph, AOTI, bf16, roofline), what's inside the model
+(Depthformer, SpectroStream, MusicCoCa, RVQ), MIDI and OSC, and Fuchsia's own vocabulary — each in
+terms of this project rather than in the abstract.
+
 ## Layout
 
 ```
@@ -207,7 +215,7 @@ fuchsia/
 ├── analysis/   rolling capture, MusicCoCa audio conditioning
 configs/        rig.yaml, scenes.yaml, launchpad.yaml, lumi.yaml
 bench/          RTF harness, roofline, profiling, integration (see bench/README.md)
-docs/           DESIGN.md, BUILD_PLAN.md, verification artifacts
+docs/           DESIGN.md, BUILD_PLAN.md, GLOSSARY.md, verification artifacts
 tests/          56 tests
 ```
 

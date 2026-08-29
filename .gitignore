@@ -4,3 +4,4 @@ __pycache__/
 aoti/
 docs/verification/**/*.wav
 bench/results/*.log
+docs/GLOSSARY.md
